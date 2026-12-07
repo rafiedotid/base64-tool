@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Base64 Tool — Kunci &amp; Buka Pesan Rahasia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,"Times New Roman",serif;background:#E8D5B5;color:#3E2F23;min-height:100vh;padding:24px 16px;font-size:16px;background-image:radial-gradient(rgba(62,47,35,.12) 1px,transparent 1px);background-size:22px 22px}
+.container{max-width:720px;margin:0 auto}
+header{text-align:center;margin-bottom:20px}
+.segel{font-size:44px;line-height:1}
+h1{font-size:28px;margin:8px 0 4px}
+h1 .rah{color:#A63A2E;font-style:italic}
+p.sub{font-size:16px;color:#6B5847;font-style:italic}
+.amplop{background:#FFF8E7;border:2px solid #D9C49A;border-radius:6px;padding:22px 20px;margin-bottom:16px;box-shadow:0 6px 0 #D9C49A,0 14px 28px rgba(62,47,35,.18);position:relative}
+.amplop::before{content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(45deg);width:26px;height:26px;background:#A63A2E;border-radius:50% 50% 50% 4px;box-shadow:inset 0 0 0 3px #8E2F24}
+label{display:block;font-weight:700;margin-bottom:8px;font-size:16px}
+textarea{width:100%;min-height:130px;padding:14px;font-size:15px;line-height:1.6;font-family:ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;color:#3E2F23;background:#FFFDF6;border:2px solid #D9C49A;border-radius:6px;outline:none;resize:vertical}
+textarea:focus{border-color:#A63A2E}
+textarea[readonly]{background:#F7EFDD}
+.hitung{font-size:13px;color:#8A7663;margin-top:6px;text-align:right}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.mode button{padding:9px 16px;font-size:15px;font-weight:700;font-family:inherit;border:2px solid #D9C49A;border-radius:999px;cursor:pointer;background:#FFF8E7;color:#3E2F23;min-height:44px}
+.mode button.aktif{background:#A63A2E;border-color:#A63A2E;color:#FFF8E7}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+button.aksi{padding:12px 20px;font-size:16px;font-weight:700;font-family:inherit;border-radius:8px;cursor:pointer;min-height:50px;border:2px solid #A63A2E;transition:transform 150ms ease,filter 150ms ease}
+button.aksi:active{transform:scale(.96)}
+#btnEncode{background:#A63A2E;color:#FFF8E7}
+#btnDecode{background:#FFF8E7;color:#A63A2E}
+button.aksi.sekunder{background:#FFF8E7;color:#3E2F23;border-color:#D9C49A}
+button:focus-visible{outline:3px solid #3E2F23;outline-offset:2px}
+.status{margin-top:12px;font-size:15px;font-weight:700;padding:10px 12px;border-radius:6px;display:none}
+.status.ok{display:block;background:#E4EEDF;color:#2F5D1F;border:2px solid #7BA05B}
+.status.err{display:block;background:#F9E3DE;color:#8E2F24;border:2px solid #A63A2E;white-space:pre-wrap}
+.contoh{font-size:15px;color:#6B5847}
+.contoh button{background:none;border:none;color:#A63A2E;font-size:15px;font-family:inherit;padding:2px 4px;cursor:pointer;text-decoration:underline;min-height:0}
+.card{background:#FFF8E7;border:2px solid #D9C49A;border-radius:6px;padding:18px 20px;margin-bottom:16px;box-shadow:0 4px 0 #D9C49A}
+.card h2{font-size:17px;margin-bottom:8px}
+.card p,.card li{font-size:15px;line-height:1.7;color:#5A4A3A}
+.card ul{padding-left:20px}
+footer{font-size:14px;color:#6B5847;text-align:center;margin-top:24px;line-height:1.8}
+footer a{color:#A63A2E;text-decoration:none}
+footer a:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="segel">✉️</div>
+    <h1>Base64 Tool — <span class="rah">Amplop Rahasia</span></h1>
+    <p class="sub">Kunci pesan jadi kode Base64, atau buka lagi kodenya. Semua di browser, tanpa server.</p>
+  </header>
+
+  <div class="amplop">
+    <label for="masukan">📝 Pesan / kode</label>
+    <textarea id="masukan" placeholder="Tulis pesan di sini… atau tempel kode Base64 untuk dibuka"></textarea>
+    <div class="hitung"><span id="hitungMasuk">0</span> karakter</div>
+
+    <div class="mode">
+      <button type="button" id="modeStandar" class="aktif">Standar (A–Z, +, /)</button>
+      <button type="button" id="modeUrl">URL-safe (−, _)</button>
+    </div>
+
+    <div class="row">
+      <button type="button" class="aksi" id="btnEncode">🔒 Kunci (Encode)</button>
+      <button type="button" class="aksi" id="btnDecode">🔓 Buka (Decode)</button>
+      <button type="button" class="aksi sekunder" id="btnTukar">⇅ Tukar</button>
+    </div>
+
+    <div style="height:16px"></div>
+    <label for="keluaran">📬 Hasil</label>
+    <textarea id="keluaran" readonly placeholder="Hasilnya muncul di sini…"></textarea>
+    <div class="hitung"><span id="hitungKeluar">0</span> karakter</div>
+
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="aksi sekunder" id="btnSalin">📋 Salin Hasil</button>
+      <button type="button" class="aksi sekunder" id="btnUnduh">⬇️ Unduh .txt</button>
+      <button type="button" class="aksi sekunder" id="btnBersih">🗑️ Bersihkan</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <p class="contoh" style="margin-top:14px">Contoh cepat:
+      <button type="button" data-contoh="Halo, ini pesan rahasia!">pesan biasa</button> ·
+      <button type="button" data-contoh="SGFsbywgR2FpdCE=">kode Base64</button> ·
+      <button type="button" data-contoh="Mirai Pedia — top up game 🎮">emoji + aksen</button>
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>💡 Kapan pakai Base64?</h2>
+    <ul>
+      <li>Mengirim teks/emoji lewat URL, JSON, atau API yang hanya terima huruf-angka.</li>
+      <li>Menyimpan data biner (misal gambar kecil) sebagai teks.</li>
+      <li>Mode <b>URL-safe</b> aman ditempel di alamat web — tanpa karakter <b>+</b>, <b>/</b>, dan <b>=</b>.</li>
+    </ul>
+    <p style="margin-top:8px">⚠️ Ini <b>bukan enkripsi</b> — siapa pun bisa membukanya. Jangan pakai untuk kata sandi.</p>
+  </div>
+
+  <footer>Base64 Tool — open source (MIT)<br>Dibuat oleh <a href="https://github.com/rafiedotid">rafiedotid</a> · Sponsored by <a href="https://mirai-pedia.com">Mirai Pedia</a></footer>
+</div>
+
+<script>
+var modeUrl = false;
+
+function b64Encode(teks, urlSafe) {
+  var bytes = new TextEncoder().encode(teks);
+  var bin = "";
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  var out = btoa(bin);
+  if (urlSafe) out = out.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return out;
+}
+
+function b64Decode(kode, urlSafe) {
+  var s = kode.replace(/\s/g, "");
+  if (urlSafe) s = s.replace(/-/g, "+").replace(/_/g, "/");
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error("Format Base64 tidak valid.");
+  while (s.length % 4 !== 0) s += "=";
+  var bin = atob(s);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function tampilStatus(pesan, ok) {
+  var el = document.getElementById("status");
+  el.textContent = pesan;
+  el.className = "status " + (ok ? "ok" : "err");
+}
+
+function perbaruiHitung() {
+  document.getElementById("hitungMasuk").textContent = document.getElementById("masukan").value.length;
+  document.getElementById("hitungKeluar").textContent = document.getElementById("keluaran").value.length;
+}
+
+function setMode(url) {
+  modeUrl = url;
+  document.getElementById("modeStandar").classList.toggle("aktif", !url);
+  document.getElementById("modeUrl").classList.toggle("aktif", url);
+}
+
+document.getElementById("masukan").addEventListener("input", perbaruiHitung);
+document.getElementById("modeStandar").addEventListener("click", function () { setMode(false); });
+document.getElementById("modeUrl").addEventListener("click", function () { setMode(true); });
+
+document.getElementById("btnEncode").addEventListener("click", function () {
+  var teks = document.getElementById("masukan").value;
+  if (!teks) { tampilStatus("Tulis dulu pesannya di kotak atas.", false); return; }
+  document.getElementById("keluaran").value = b64Encode(teks, modeUrl);
+  perbaruiHitung();
+  tampilStatus("🔒 Pesan berhasil dikunci jadi Base64" + (modeUrl ? " (URL-safe)" : "") + ".", true);
+});
+
+document.getElementById("btnDecode").addEventListener("click", function () {
+  var kode = document.getElementById("masukan").value;
+  if (!kode) { tampilStatus("Tempel dulu kode Base64-nya di kotak atas.", false); return; }
+  try {
+    document.getElementById("keluaran").value = b64Decode(kode, modeUrl);
+    perbaruiHitung();
+    tampilStatus("🔓 Kode berhasil dibuka kembali.", true);
+  } catch (e) {
+    tampilStatus("Gagal membuka kode: " + e.message + " Cek lagi — mungkin ada karakter yang bukan Base64.", false);
+  }
+});
+
+document.getElementById("btnTukar").addEventListener("click", function () {
+  var a = document.getElementById("masukan");
+  var b = document.getElementById("keluaran");
+  var tmp = a.value; a.value = b.value; b.value = tmp;
+  perbaruiHitung();
+});
+
+document.getElementById("btnSalin").addEventListener("click", function () {
+  var hasil = document.getElementById("keluaran").value;
+  if (!hasil) { tampilStatus("Belum ada hasil untuk disalin.", false); return; }
+  var out = document.getElementById("keluaran");
+  out.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(hasil).then(function () { tampilStatus("📋 Hasil disalin.", true); });
+  } else {
+    document.execCommand("copy");
+    tampilStatus("📋 Hasil disalin.", true);
+  }
+});
+
+document.getElementById("btnUnduh").addEventListener("click", function () {
+  var hasil = document.getElementById("keluaran").value;
+  if (!hasil) { tampilStatus("Belum ada hasil untuk diunduh.", false); return; }
+  var blob = new Blob([hasil], { type: "text/plain" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "base64-hasil.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  tampilStatus("⬇️ Hasil diunduh sebagai base64-hasil.txt.", true);
+});
+
+document.getElementById("btnBersih").addEventListener("click", function () {
+  document.getElementById("masukan").value = "";
+  document.getElementById("keluaran").value = "";
+  perbaruiHitung();
+  tampilStatus("🗑️ Sudah bersih.", true);
+});
+
+var tombolContoh = document.querySelectorAll("[data-contoh]");
+for (var i = 0; i < tombolContoh.length; i++) {
+  tombolContoh[i].addEventListener("click", function () {
+    document.getElementById("masukan").value = this.getAttribute("data-contoh");
+    perbaruiHitung();
+  });
+}
+perbaruiHitung();
+</script>
+</body>
+</html>
